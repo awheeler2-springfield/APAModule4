@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APA Evidence Simulation — Module 4: Citation Signal Check</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --panel:#ffffff;
+      --panel-alt:#eef3f9;
+      --line:#d7e0ec;
+      --text:#1f2a37;
+      --muted:#5b6b7f;
+      --accent:#2f6fed;
+      --accent-dark:#1f4fb3;
+      --green:#1f8f5f;
+      --green-bg:#eaf7f1;
+      --red:#c53b3b;
+      --red-bg:#fdeeee;
+      --gold:#b8860b;
+      --badge-locked:#dfe6f1;
+      --badge-earned:#223a5e;
+      --shadow:0 8px 24px rgba(31,42,55,.08);
+      --radius:16px;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+
+    .app{
+      max-width:1100px;
+      margin:0 auto;
+      padding:24px 16px 48px;
+    }
+
+    .screen{display:none}
+    .screen.active{display:block}
+
+    .topbar{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px 22px;
+      margin-bottom:18px;
+    }
+
+    .eyebrow{
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:var(--accent);
+      margin-bottom:8px;
+    }
+
+    h1{
+      font-size:30px;
+      margin:0 0 8px 0;
+      line-height:1.15;
+    }
+
+    h2{
+      font-size:22px;
+      margin:0 0 10px 0;
+      line-height:1.2;
+    }
+
+    h3{
+      font-size:18px;
+      margin:0 0 8px 0;
+    }
+
+    p{margin:0 0 12px 0}
+    .muted{color:var(--muted)}
+
+    .lifecycle{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:14px;
+    }
+
+    .step{
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.03em;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:var(--panel-alt);
+      color:var(--muted);
+    }
+
+    .step.active{
+      background:var(--accent);
+      color:#fff;
+      border-color:var(--accent);
+    }
+
+    .briefing-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+      gap:16px;
+      margin:18px 0;
+    }
+
+    .concept-card{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+      min-height:100%;
+    }
+
+    .concept-icon{
+      width:48px;
+      height:48px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:24px;
+      background:var(--panel-alt);
+      margin-bottom:12px;
+    }
+
+    .concept-card ul{
+      margin:8px 0 0 18px;
+      padding:0;
+      color:var(--muted);
+    }
+
+    .concept-card li{margin-bottom:4px}
+
+    .reminder{
+      margin-top:12px;
+      font-size:14px;
+      color:var(--muted);
+    }
+
+    .principle{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-left:5px solid var(--accent);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+      margin:8px 0 18px;
+    }
+
+    .decision-rule{
+      background:#f7faff;
+      border:1px solid #cfe0ff;
+      border-radius:14px;
+      padding:16px;
+      margin-top:14px;
+    }
+
+    .decision-rule ol{
+      margin:8px 0 0 20px;
+      padding:0;
+    }
+
+    .decision-rule li{margin-bottom:6px}
+
+    .button-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:none;
+      border-radius:12px;
+      padding:12px 18px;
+      font-size:15px;
+      font-weight:700;
+      cursor:pointer;
+      transition:transform .08s ease, background .15s ease;
+    }
+
+    button:active{transform:translateY(1px)}
+
+    .primary{
+      background:var(--accent);
+      color:#fff;
+    }
+
+    .primary:hover{background:var(--accent-dark)}
+
+    .secondary{
+      background:var(--panel-alt);
+      color:var(--text);
+      border:1px solid var(--line);
+    }
+
+    .secondary:hover{background:#e4ebf5}
+
+    .layout{
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) 300px;
+      gap:18px;
+    }
+
+    .panel{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+
+    .panel-body{padding:22px}
+
+    .module-overview{margin-bottom:18px}
+
+    .case-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .status-pill{
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      padding:7px 10px;
+      border-radius:999px;
+      background:var(--panel-alt);
+      color:var(--muted);
+      border:1px solid var(--line);
+      white-space:nowrap;
+    }
+
+    .label{
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin-bottom:8px;
+    }
+
+    .statement-box{
+      background:var(--panel-alt);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:16px;
+      margin-bottom:18px;
+    }
+
+    .case-structure{
+      display:grid;
+      gap:10px;
+    }
+
+    .case-row{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px 14px;
+    }
+
+    .case-row-label{
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+      color:var(--accent);
+      margin-bottom:6px;
+    }
+
+    .case-row p{margin:0}
+
+    .question-row{
+      border-left:4px solid var(--accent);
+      background:#f7faff;
+    }
+
+    .options{
+      display:grid;
+      gap:10px;
+      margin-bottom:16px;
+    }
+
+    .option{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      cursor:pointer;
+    }
+
+    .option:hover{
+      border-color:#b9c9e2;
+      background:#fafcff;
+    }
+
+    .option.selected{
+      border-color:var(--accent);
+      background:#f2f7ff;
+    }
+
+    .option-letter{
+      width:28px;
+      height:28px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:var(--panel-alt);
+      color:var(--accent);
+      font-weight:700;
+      flex:0 0 28px;
+      margin-top:2px;
+    }
+
+    .feedback{
+      display:none;
+      border-radius:14px;
+      padding:16px;
+      margin-top:14px;
+    }
+
+    .feedback.show{display:block}
+
+    .feedback.correct{
+      background:var(--green-bg);
+      border:1px solid #bfe4d2;
+    }
+
+    .feedback.incorrect{
+      background:var(--red-bg);
+      border:1px solid #f0c4c4;
+    }
+
+    .feedback .title{
+      font-weight:700;
+      margin-bottom:8px;
+    }
+
+    .feedback p:last-child{margin-bottom:0}
+
+    .sidebar-card{
+      padding:18px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .sidebar-card:last-child{border-bottom:none}
+
+    .progress-track{
+      width:100%;
+      height:12px;
+      background:var(--panel-alt);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      margin-top:10px;
+    }
+
+    .progress-fill{
+      height:100%;
+      width:0%;
+      background:var(--accent);
+      transition:width .25s ease;
+    }
+
+    .badge{
+      border-radius:16px;
+      padding:18px;
+      text-align:center;
+      background:var(--badge-locked);
+      border:1px solid #ccd7e7;
+      transition:all .25s ease;
+    }
+
+    .badge.earned{
+      background:var(--badge-earned);
+      border-color:var(--gold);
+      color:#fff;
+    }
+
+    .badge-icon{
+      font-size:32px;
+      margin-bottom:8px;
+    }
+
+    .badge-title{
+      font-weight:700;
+      margin-bottom:6px;
+    }
+
+    .badge-sub{
+      font-size:14px;
+      color:inherit;
+      opacity:.9;
+    }
+
+    .log-panel{
+      display:none;
+      margin-top:18px;
+    }
+
+    .log-panel.show{display:block}
+
+    textarea{
+      width:100%;
+      min-height:150px;
+      resize:vertical;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      font:inherit;
+      color:var(--text);
+      background:#fff;
+    }
+
+    textarea:focus{
+      outline:2px solid #c8dafc;
+      border-color:var(--accent);
+    }
+
+    .verify-box{
+      display:none;
+      margin-top:16px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:18px;
+      background:var(--panel-alt);
+    }
+
+    .verify-box.show{display:block}
+
+    .score{
+      font-size:20px;
+      font-weight:700;
+      margin-bottom:16px;
+    }
+
+    .diagnostic-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      margin-bottom:14px;
+    }
+
+    .diag{
+      border-radius:14px;
+      padding:14px;
+      border:1px solid var(--line);
+      background:#fff;
+      font-size:14px;
+      font-weight:700;
+      min-height:78px;
+      display:flex;
+      align-items:flex-start;
+      gap:8px;
+    }
+
+    .diag-symbol{
+      font-size:18px;
+      line-height:1;
+      font-weight:700;
+      margin-top:1px;
+      flex:0 0 auto;
+    }
+
+    .diag.pass{
+      color:var(--green);
+      border-color:#bfe4d2;
+      background:var(--green-bg);
+    }
+
+    .diag.fail{
+      color:var(--red);
+      border-color:#f0c4c4;
+      background:var(--red-bg);
+    }
+
+    .verify-message{
+      margin-top:4px;
+      color:var(--muted);
+      font-size:16px;
+    }
+
+    .revision-note{
+      margin-top:10px;
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#fff;
+      color:var(--text);
+    }
+
+    .model-box{
+      display:none;
+      margin-top:18px;
+      background:#fcfefe;
+      border:1px solid #cfe5d8;
+      border-left:6px solid var(--green);
+      border-radius:14px;
+      padding:18px;
+      box-shadow:0 4px 16px rgba(31,143,95,.06);
+    }
+
+    .model-box.show{display:block}
+
+    .transfer-box{
+      display:none;
+      margin-top:14px;
+      background:#f7faff;
+      border:1px solid #cfe0ff;
+      border-radius:14px;
+      padding:16px;
+    }
+
+    .transfer-box.show{display:block}
+
+    .mini-note{
+      font-size:14px;
+      color:var(--muted);
+    }
+
+    .hidden{display:none!important}
+
+    @media (max-width: 900px){
+      .layout{grid-template-columns:1fr}
+      .diagnostic-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <section id="introScreen" class="screen active">
+      <div class="topbar">
+        <div class="eyebrow">Clinical Evidence Management System</div>
+        <h1>Module 4 — Citation Signal Check</h1>
+        <p class="muted">
+          After a source has been documented in the reference list, a healthcare writer still has to show readers
+          <strong>how that source is being used in the discussion itself</strong>.
+        </p>
+        <p class="muted">
+          A citation signal is not just a parenthetical add-on. It helps the reader identify
+          <strong>where information comes from, whose idea is being presented, and how evidence is entering the sentence.</strong>
+        </p>
+        <p class="muted">
+          <strong>Citation signals are not random sentence decorations.</strong> Each one helps the reader do a different job while moving through the writing.
+        </p>
+        <p class="muted">
+          In this module, you will review brief writing situations and determine what function of the citation signal is most disrupted.
+        </p>
+
+        <div class="lifecycle">
+          <div class="step">Triage</div>
+          <div class="step">Source Intake</div>
+          <div class="step">Documentation</div>
+          <div class="step active">Citation Signals</div>
+          <div class="step">Integration</div>
+          <div class="step">Stewardship</div>
+        </div>
+      </div>
+
+      <div class="topbar">
+        <div class="eyebrow">What Citation Signals Do</div>
+        <p class="muted">
+          Readers need more than a reference list at the end. While reading, they need cues that help them follow the movement of evidence inside the writing.
+        </p>
+
+        <div class="decision-rule">
+          <div class="eyebrow">Citation Signal Check</div>
+          <p class="muted">Use this quick rule during the cases.</p>
+          <ol>
+            <li>Whose information is this?</li>
+            <li>Does the reader get that cue at the right moment?</li>
+            <li>Is the source relationship clear?</li>
+          </ol>
+        </div>
+
+        <div class="briefing-grid">
+          <div class="concept-card">
+            <div class="concept-icon">👤</div>
+            <h3>Attribution</h3>
+            <p class="muted">A citation signal helps the reader connect an idea or finding to a source.</p>
+            <ul>
+              <li>whose idea is this?</li>
+              <li>who reported the finding?</li>
+              <li>where did the claim come from?</li>
+            </ul>
+            <div class="reminder"><strong>Reminder:</strong> Attribution tells the reader who is providing the information.</div>
+          </div>
+
+          <div class="concept-card">
+            <div class="concept-icon">🧭</div>
+            <h3>Source Tracking</h3>
+            <p class="muted">Readers need cues that distinguish sourced material from the writer’s own explanation or transition.</p>
+            <ul>
+              <li>where does evidence begin?</li>
+              <li>where does it continue?</li>
+              <li>where does it stop?</li>
+            </ul>
+            <div class="reminder"><strong>Reminder:</strong> Citation timing helps readers follow source-based material as it appears.</div>
+          </div>
+
+          <div class="concept-card">
+            <div class="concept-icon">🔄</div>
+            <h3>Evidence Relationship</h3>
+            <p class="muted">A citation signal helps readers understand how the source is being used in the sentence or paragraph.</p>
+            <ul>
+              <li>summary</li>
+              <li>paraphrase</li>
+              <li>reported finding</li>
+              <li>specific claim</li>
+            </ul>
+            <div class="reminder"><strong>Reminder:</strong> The signal should clarify the source relationship, not just announce a citation.</div>
+          </div>
+
+          <div class="concept-card">
+            <div class="concept-icon">⏱️</div>
+            <h3>Reader Guidance</h3>
+            <p class="muted">Readers need source cues at the point where evidence enters, not after confusion has already begun.</p>
+            <ul>
+              <li>timing matters</li>
+              <li>placement matters</li>
+              <li>clarity matters</li>
+            </ul>
+            <div class="reminder"><strong>Reminder:</strong> The right cue at the right moment supports clearer reading.</div>
+          </div>
+
+          <div class="concept-card">
+            <div class="concept-icon">🏥</div>
+            <h3>Accountability</h3>
+            <p class="muted">When evidence supports a recommendation or explanation, readers need to know what is source-based and what is the writer’s framing.</p>
+            <ul>
+              <li>reported evidence</li>
+              <li>writer interpretation</li>
+              <li>professional responsibility</li>
+            </ul>
+            <div class="reminder"><strong>Reminder:</strong> Clear source boundaries matter in healthcare writing.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="principle">
+        <div class="eyebrow">Key Principle</div>
+        <p>
+          Citation signals are functional, not decorative.
+          They help readers track attribution, follow evidence use, and understand how source material is entering the discussion.
+        </p>
+      </div>
+
+      <p class="muted">When you are ready, begin the citation signal check and review each evidence-use problem.</p>
+
+      <div class="button-row">
+        <button class="primary" id="beginBtn">Begin Citation Signal Check</button>
+      </div>
+    </section>
+
+    <section id="activityScreen" class="screen">
+      <div class="topbar">
+        <div class="eyebrow">Clinical Evidence Management System</div>
+        <h1>Module 4 — Citation Signal Check</h1>
+        <p class="muted module-overview">
+          In this module, you will evaluate how citation signals help readers track attribution and source use inside the writing.
+          Your task is to decide what part of the reader’s work is most disrupted in each case.
+        </p>
+
+        <div class="lifecycle">
+          <div class="step">Triage</div>
+          <div class="step">Source Intake</div>
+          <div class="step">Documentation</div>
+          <div class="step active">Citation Signals</div>
+          <div class="step">Integration</div>
+          <div class="step">Stewardship</div>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div>
+          <div class="panel">
+            <div class="panel-body">
+              <div class="case-header">
+                <div>
+                  <div class="eyebrow">Module 4 Case</div>
+                  <h2 id="caseTitle">Case 4.1 — Citation Review</h2>
+                </div>
+                <div class="status-pill" id="caseStatus">Active</div>
+              </div>
+
+              <div class="label">Evidence Use Review</div>
+              <div class="statement-box" id="casePrompt"></div>
+
+              <div class="label">Diagnostic Options</div>
+              <div class="options" id="options"></div>
+
+              <div class="button-row">
+                <button class="primary" id="checkBtn">Run Diagnostic</button>
+                <button class="secondary hidden" id="nextBtn">Next Case</button>
+              </div>
+
+              <div class="feedback" id="feedback"></div>
+            </div>
+          </div>
+
+          <div class="panel log-panel" id="logPanel">
+            <div class="panel-body">
+              <div class="eyebrow">Case Documentation Log</div>
+              <h2>Evidence Use Note</h2>
+              <p class="muted">
+                Explain <strong>how citation signals help a reader track attribution, source use, and evidence relationships in healthcare writing.</strong>
+              </p>
+
+              <div class="label">Documentation Note</div>
+              <textarea id="noteField" placeholder="Write your note here before running protocol verification."></textarea>
+
+              <div class="button-row" style="margin-top:12px;">
+                <button class="primary" id="verifyBtn">Run Protocol Verification</button>
+              </div>
+
+              <div class="verify-box" id="verifyBox">
+                <div class="score" id="scoreLine"></div>
+                <div class="diagnostic-grid" id="diagnosticGrid"></div>
+                <div class="verify-message" id="verifyMessage"></div>
+                <div class="revision-note hidden" id="revisionNote"></div>
+
+                <div class="model-box" id="modelBox">
+                  <div class="eyebrow">Model Documentation Statement</div>
+                  <p>
+                    A citation signal helps readers track source use while they are reading, not just after they reach the reference list. It shows whose information is being presented, helps readers recognize when evidence enters the discussion, and clarifies the relationship between source material and the writer’s own explanation or conclusion. In healthcare writing, this matters because readers need clear boundaries between reported evidence, paraphrased findings, and the writer’s recommendations or interpretations.
+                  </p>
+                </div>
+
+                <div class="transfer-box" id="transferBox">
+                  <div class="eyebrow">Transfer Forward</div>
+                  <p>
+                    <strong>When writing:</strong> Use citation signals to show whose information is entering the sentence, when the source becomes relevant, and where your own interpretation begins.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="panel">
+            <div class="sidebar-card">
+              <div class="eyebrow">Progress</div>
+              <div id="progressText">0 of 5 cases completed</div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="eyebrow">Badge</div>
+              <div class="badge" id="badgeCard">
+                <div class="badge-icon">🧾</div>
+                <div class="badge-title" id="badgeTitle">Citation Signal Certification</div>
+                <div class="badge-sub" id="badgeSub">
+                  Locked until evidence-use note reaches 75% competency.
+                </div>
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="eyebrow">Citation Signal Check</div>
+              <div class="mini-note">
+                <strong>1.</strong> Whose information is this?<br />
+                <strong>2.</strong> Does the reader get that cue at the right moment?<br />
+                <strong>3.</strong> Is the source relationship clear?
+              </div>
+            </div>
+
+            <div class="sidebar-card">
+              <div class="eyebrow">Module Focus</div>
+              <div class="mini-note">
+                Learn how citation signals help readers track attribution and source use inside the writing.
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const cases = [
+      {
+        title: "Case 4.1 — Citation Review",
+        prompt: {
+          situation: "A student is drafting a paragraph about infection-control recommendations in a nursing paper.",
+          written: "“Hand hygiene remains the most effective way to reduce transmission in clinical settings. Proper handwashing should occur before and after patient contact (CDC, 2024).”",
+          question: "What is most weakened in this sentence-level use of evidence?"
+        },
+        options: [
+          "The citation is present, so the source is already clear enough.",
+          "The source cue arrives after the claim has already been asserted.",
+          "Parenthetical citation is weaker than narrative citation in formal writing.",
+          "Source names belong mainly in the reference list."
+        ],
+        correct: 1,
+        rationale: "The source is present, but the attribution cue arrives only after the claim has already entered the sentence.",
+        implication: "In healthcare writing, readers benefit when source-based claims are clearly marked at the point where evidence enters.",
+        stabilizer: "The issue is not citation presence alone; it is reader timing and function.",
+        incorrectFeedback: "Look at when the reader first encounters the claim. Does the sentence signal source ownership early enough?"
+      },
+      {
+        title: "Case 4.2 — Citation Review",
+        prompt: {
+          situation: "A student is summarizing a study about nurse-patient communication.",
+          written: "“Communication training improves patient trust. According to the article, this is important in many care environments.”",
+          question: "What is most disrupted here?"
+        },
+        options: [
+          "A phrase like “according to the article” is enough for attribution.",
+          "The topic is too broad to support precise source use.",
+          "The source should stay out of the sentence entirely.",
+          "The source language is present, but the attribution remains vague."
+        ],
+        correct: 3,
+        rationale: "The wording gestures toward a source, but it does not clearly identify whose findings or ideas are being presented.",
+        implication: "Readers need more than a vague pointer; they need a usable attribution cue tied to a real source relationship.",
+        stabilizer: "This part is doing a specific job in the record of evidence use.",
+        incorrectFeedback: "Ask whether the reader can tell who is responsible for the information, not just whether some source language appears."
+      },
+      {
+        title: "Case 4.3 — Citation Review",
+        prompt: {
+          situation: "A student writes a paragraph explaining a clinical recommendation drawn from one source and then adds a citation at the very end of the paragraph.",
+          written: "The paragraph contains several sentences explaining the recommendation, but only the final sentence includes the citation.",
+          question: "Why is this structure weak?"
+        },
+        options: [
+          "Readers may not know where the sourced material begins or ends.",
+          "One citation at the end usually covers the paragraph clearly.",
+          "Paragraph-level citation is never acceptable in academic writing.",
+          "The problem is mainly that the citation is not narrative."
+        ],
+        correct: 0,
+        rationale: "When attribution arrives too late, readers may not know which material is source-based and which material belongs to the writer’s own explanation.",
+        implication: "Clear source tracking supports accuracy and accountability in evidence-based writing.",
+        stabilizer: "Citation signals help readers follow evidence as it appears, not only after it has already accumulated.",
+        incorrectFeedback: "Focus on source boundaries. Can the reader tell where the borrowed information begins and how long it continues?"
+      },
+      {
+        title: "Case 4.4 — Citation Review",
+        prompt: {
+          situation: "A student wants to sound more formal and keeps placing author names at the start of sentences even when the sentence focus is the finding, not the researcher.",
+          written: "“Lopez and Chen (2023) say that discharge teaching should be clear. Lopez and Chen (2023) also say that follow-up matters. Lopez and Chen (2023) further say that written instructions help.”",
+          question: "What is most weakened by this pattern?"
+        },
+        options: [
+          "Narrative citation is not appropriate in healthcare writing.",
+          "Parenthetical citation should replace named authors in most cases.",
+          "The repeated signal adds weight without adding much clarity.",
+          "Repetition makes the paragraph sound more formally academic."
+        ],
+        correct: 2,
+        rationale: "The source is named, but the repeated signal is doing more stylistic work than functional work.",
+        implication: "Strong citation practice helps readers track evidence efficiently without overloading the prose.",
+        stabilizer: "The issue is not narrative citation itself; it is whether the signal is helping the reader.",
+        incorrectFeedback: "Ask whether the repeated citation signal is adding clarity each time, or only adding sentence weight."
+      },
+      {
+        title: "Case 4.5 — Citation Review",
+        prompt: {
+          situation: "A student summarizes a study, then adds an interpretation in the same sentence without making the shift clear.",
+          written: "“Garcia et al. (2022) found that patients were more likely to follow discharge instructions after teach-back, which shows that hospitals should require the strategy in every setting.”",
+          question: "What is most weakened in this sentence?"
+        },
+        options: [
+          "Narrative citation is the wrong format for reporting a study.",
+          "The source finding and the writer’s claim are not clearly separated.",
+          "The recommendation makes the sentence strong overall.",
+          "A cited sentence should close with a parenthetical reference."
+        ],
+        correct: 1,
+        rationale: "The sentence moves from reported finding to writer recommendation without clearly marking the shift.",
+        implication: "In healthcare writing, readers need to distinguish between what the source found and what the writer is concluding from it.",
+        stabilizer: "Citation signals help separate source material from the writer’s own judgment.",
+        incorrectFeedback: "Look for the point where the sentence shifts from reporting evidence to making a broader claim. Is that boundary clear to the reader?"
+      }
+    ];
+
+    const competencyChecks = [
+      {
+        key: "attribution",
+        label: "Explains how citation signals identify whose information is being used",
+        terms: [
+          "whose information","whose idea","source","author","authors","researcher","researchers","organization","attribution","attribute","credited","credit","who said","who found"
+        ]
+      },
+      {
+        key: "timing",
+        label: "Explains how citation timing helps readers track source material",
+        terms: [
+          "timing","right moment","when evidence enters","when the source appears","early","late","point where","track","follow","boundary","boundaries","begins","ends"
+        ]
+      },
+      {
+        key: "relationship",
+        label: "Explains how citation signals clarify the relationship between source material and the writer’s own ideas",
+        terms: [
+          "relationship","source material","writer's own","writer’s own","interpretation","conclusion","recommendation","summary","paraphrase","finding","reported evidence","shift"
+        ]
+      },
+      {
+        key: "professional",
+        label: "Connects citation clarity to professional accountability in healthcare writing",
+        terms: [
+          "healthcare","clinical","professional","accountability","responsibility","patient","care","accurate","accuracy","trust","clear boundaries","evidence-based","verify"
+        ]
+      }
+    ];
+
+    const beginBtn = document.getElementById("beginBtn");
+    const introScreen = document.getElementById("introScreen");
+    const activityScreen = document.getElementById("activityScreen");
+
+    const caseTitle = document.getElementById("caseTitle");
+    const casePrompt = document.getElementById("casePrompt");
+    const optionsEl = document.getElementById("options");
+    const caseStatus = document.getElementById("caseStatus");
+    const feedbackEl = document.getElementById("feedback");
+    const checkBtn = document.getElementById("checkBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const progressText = document.getElementById("progressText");
+    const progressFill = document.getElementById("progressFill");
+
+    const logPanel = document.getElementById("logPanel");
+    const noteField = document.getElementById("noteField");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const verifyBox = document.getElementById("verifyBox");
+    const scoreLine = document.getElementById("scoreLine");
+    const diagnosticGrid = document.getElementById("diagnosticGrid");
+    const verifyMessage = document.getElementById("verifyMessage");
+    const revisionNote = document.getElementById("revisionNote");
+    const modelBox = document.getElementById("modelBox");
+    const transferBox = document.getElementById("transferBox");
+
+    const badgeCard = document.getElementById("badgeCard");
+    const badgeTitle = document.getElementById("badgeTitle");
+    const badgeSub = document.getElementById("badgeSub");
+
+    let currentCase = 0;
+    let completedCases = 0;
+    let selectedIndex = null;
+    let lockedCurrentCase = false;
+
+    beginBtn.addEventListener("click", () => {
+      introScreen.classList.remove("active");
+      activityScreen.classList.add("active");
+      renderCase();
+      updateProgress();
+    });
+
+    function renderCase() {
+      const c = cases[currentCase];
+      selectedIndex = null;
+      lockedCurrentCase = false;
+
+      caseTitle.textContent = c.title;
+      caseStatus.textContent = "Active";
+
+      casePrompt.innerHTML = `
+        <div class="case-structure">
+          <div class="case-row">
+            <div class="case-row-label">Situation</div>
+            <p>${c.prompt.situation}</p>
+          </div>
+          <div class="case-row">
+            <div class="case-row-label">What the student wrote</div>
+            <p>${c.prompt.written}</p>
+          </div>
+          <div class="case-row question-row">
+            <div class="case-row-label">Question</div>
+            <p><strong>${c.prompt.question}</strong></p>
+          </div>
+        </div>
+      `;
+
+      optionsEl.innerHTML = "";
+      c.options.forEach((opt, i) => {
+        const option = document.createElement("div");
+        option.className = "option";
+        option.innerHTML = `
+          <div class="option-letter">${String.fromCharCode(65 + i)}</div>
+          <div>${opt}</div>
+        `;
+        option.addEventListener("click", () => {
+          if (lockedCurrentCase) return;
+          document.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+          option.classList.add("selected");
+          selectedIndex = i;
+        });
+        optionsEl.appendChild(option);
+      });
+
+      feedbackEl.className = "feedback";
+      feedbackEl.innerHTML = "";
+      nextBtn.classList.add("hidden");
+    }
+
+    function updateProgress(final = false) {
+      const total = cases.length;
+      const done = final ? total : completedCases;
+      progressText.textContent = `${done} of ${total} cases completed`;
+      progressFill.style.width = `${(done / total) * 100}%`;
+    }
+
+    checkBtn.addEventListener("click", () => {
+      if (selectedIndex === null || lockedCurrentCase) return;
+
+      const c = cases[currentCase];
+      const correct = selectedIndex === c.correct;
+
+      feedbackEl.classList.add("show");
+
+      if (correct) {
+        lockedCurrentCase = true;
+        feedbackEl.className = "feedback show correct";
+        feedbackEl.innerHTML = `
+          <div class="title">✓ Correct Assessment</div>
+          <p><strong>Rationale:</strong> ${c.rationale}</p>
+          <p><strong>Professional implication:</strong> ${c.implication}</p>
+          <p>${c.stabilizer}</p>
+        `;
+        caseStatus.textContent = "Reviewed";
+        nextBtn.classList.remove("hidden");
+      } else {
+        feedbackEl.className = "feedback show incorrect";
+        feedbackEl.innerHTML = `
+          <div class="title">✗ Reassessment Needed</div>
+          <p>${c.incorrectFeedback}</p>
+        `;
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      completedCases++;
+      currentCase++;
+
+      if (currentCase < cases.length) {
+        renderCase();
+        updateProgress();
+      } else {
+        updateProgress(true);
+        showLogPanel();
+      }
+    });
+
+    function showLogPanel() {
+      caseTitle.textContent = "All Cases Completed";
+      casePrompt.innerHTML = `
+        <div class="case-structure">
+          <div class="case-row question-row">
+            <div class="case-row-label">Next Step</div>
+            <p><strong>Proceed to the Evidence Use Note below.</strong></p>
+          </div>
+        </div>
+      `;
+      optionsEl.innerHTML = "";
+      feedbackEl.className = "feedback";
+      feedbackEl.innerHTML = "";
+      checkBtn.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      caseStatus.textContent = "Complete";
+      logPanel.classList.add("show");
+    }
+
+    function includesAny(text, terms) {
+      return terms.some(term => text.includes(term));
+    }
+
+    function renderRevisionTargets(results) {
+      const failed = results.filter(r => !r.pass).map(r => r.label);
+      if (!failed.length) {
+        revisionNote.classList.add("hidden");
+        revisionNote.innerHTML = "";
+        return;
+      }
+
+      revisionNote.classList.remove("hidden");
+      revisionNote.innerHTML = `
+        <strong>You are close.</strong> Revise your note to address: ${failed.join("; ")}.
+      `;
+    }
+
+    verifyBtn.addEventListener("click", () => {
+      const text = noteField.value.trim().toLowerCase();
+      if (!text) return;
+
+      const results = competencyChecks.map(item => ({
+        label: item.label,
+        pass: includesAny(text, item.terms)
+      }));
+
+      const score = results.filter(r => r.pass).length;
+      const percent = Math.round((score / competencyChecks.length) * 100);
+
+      verifyBox.classList.add("show");
+      diagnosticGrid.innerHTML = "";
+      revisionNote.classList.add("hidden");
+      revisionNote.innerHTML = "";
+
+      scoreLine.textContent = `Competency Score: ${score}/4 (${percent}%)`;
+
+      results.forEach(r => {
+        const box = document.createElement("div");
+        box.className = `diag ${r.pass ? "pass" : "fail"}`;
+        box.innerHTML = `
+          <span class="diag-symbol">${r.pass ? "✓" : "✗"}</span>
+          <span>${r.label}</span>
+        `;
+        diagnosticGrid.appendChild(box);
+      });
+
+      if (score >= 3) {
+        verifyMessage.innerHTML = `<strong>Threshold met.</strong> Your note shows the core functions of citation signals in evidence-based writing.`;
+        badgeCard.classList.add("earned");
+        badgeTitle.textContent = "Citation Signal Certification";
+        badgeSub.textContent = "Competency verified. Module 4 complete.";
+        modelBox.classList.add("show");
+        transferBox.classList.add("show");
+        revisionNote.classList.add("hidden");
+        revisionNote.innerHTML = "";
+      } else {
+        verifyMessage.innerHTML = `<strong>Threshold not yet met.</strong> Revise and resubmit.`;
+        renderRevisionTargets(results);
+        modelBox.classList.remove("show");
+        transferBox.classList.remove("show");
+      }
+    });
+  </script>
+</body>
+</html>
